@@ -5,7 +5,7 @@
 
 <!-- badges: start -->
 
-[![R-CMD-check](https://github.com/tadascience/jupyter.widgets.generate/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/tadascience/jupyter.widgets.generate/actions/workflows/R-CMD-check.yaml)
+[![R-CMD-check](https://github.com/r-jupyter/jupyter.widgets.generate/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/r-jupyter/jupyter.widgets.generate/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 The goal of jupyter.widgets.generate is to …
@@ -17,5 +17,5 @@ so:
 
 ``` r
 # install.packages("devtools")
-devtools::install_github("tadascience/jupyter.widgets.generate")
+devtools::install_github("r-jupyter/jupyter.widgets.generate")
 ```

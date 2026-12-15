@@ -6,8 +6,8 @@ Instructions for coding agents and contributors.
 
 Generates the R code of Jupyter widget controls from the ipywidgets
 model specification. Its output lives in
-[jupyter.widgets.controls](https://github.com/tadascience/jupyter.widgets.controls),
-built on [jupyter.widgets.base](https://github.com/tadascience/jupyter.widgets.base).
+[jupyter.widgets.controls](https://github.com/r-jupyter/jupyter.widgets.controls),
+built on [jupyter.widgets.base](https://github.com/r-jupyter/jupyter.widgets.base).
 It has no runtime dependency on the kernel.
 
 ## How generation works
