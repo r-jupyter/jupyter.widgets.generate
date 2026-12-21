@@ -1,8 +1,10 @@
 ^jupyter\.widgets\.generate\.Rproj$
 ^\.Rproj\.user$
 ^LICENSE\.md$
-^README\.Rmd$
 ^\.github$
 ^data-raw$
 ^AGENTS\.md$
 ^CLAUDE\.md$
+^air\.toml$
+^NEWS\.md$
+^\.git$

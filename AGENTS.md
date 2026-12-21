@@ -4,37 +4,41 @@ Instructions for coding agents and contributors.
 
 ## What this is
 
-Generates the R code of Jupyter widget controls from the ipywidgets
-model specification. Its output lives in
-[jupyter.widgets.controls](https://github.com/r-jupyter/jupyter.widgets.controls),
-built on [jupyter.widgets.base](https://github.com/r-jupyter/jupyter.widgets.base).
-It has no runtime dependency on the kernel.
+Generates the R code of Jupyter widget classes, for
+[jupyter.widgets](https://github.com/r-jupyter/jupyter.widgets), from a
+widget model specification. A developer tool: its output is committed to
+jupyter.widgets (`R/generated.R`, from `data-raw/generate.R` there). It has
+no runtime dependency on the kernel, and jupyter.widgets doesn't depend on
+it.
 
-## How generation works
+- `R/schema.R`: reads a specification, by default the one in
+  `inst/schema/`.
+- `R/generate.R`: `generate_widgets()` and `widget_spec()`.
+- `inst/schema/ipywidgets-<version>.json`: ipywidgets'
+  `packages/schema/jupyterwidgetmodels.latest.json` at that release.
+  `Rscript data-raw/schema.R <version>` replaces it. Model versions must
+  match the widget manager that users run.
 
-- `data-raw/jupyterwidgetmodels.R` reads ipywidgets'
-  `packages/schema/jupyterwidgetmodels.latest.json` and saves
-  `data/jupyterwidgetmodels.rda`. Re-run it to follow a new
-  ipywidgets version, and record the version in the commit. Model
-  versions must match the widgets front end that users run.
-- `R/generate.R`: `generate_dom_widget()`, `generate_style_widget()`
-  and their helpers produce code from the templates in
-  `inst/template/`.
-- After a change, regenerate jupyter.widgets.controls
-  (`data-raw/generated.R` there) and check that package too: it is the
-  real test of the output.
-- Errors about the specification use cli with `error_call`, so that
-  they point at the generator call.
+## Generated code
+
+- Generated classes only declare: traits (`trait_*()` of jupyter.widgets),
+  model and view, active bindings, documentation. Behaviour belongs in
+  jupyter.widgets' hand-written classes, which `widget_spec(inherit =)`
+  names.
+- The code uses jupyter.widgets' interface: `traits_extend()`,
+  `private$.binding()`, `$new(..., .call =)`, the `trait_*()` constructors
+  and the base classes. When it changes, change both packages together.
+- After a change, regenerate jupyter.widgets and check that package: it
+  is the real test of the output.
+- R code is ASCII: `r_string()` escapes other characters.
 
 ## Build and check
 
 ```r
-devtools::document()   # roxygen2: NAMESPACE and man/
+devtools::document()
+devtools::test()
 devtools::check()
 ```
 
-Edit `README.Rmd`, then knit `README.md`. CI runs R CMD check on
-Linux, macOS and Windows (`.github/workflows/R-CMD-check.yaml`).
-
-There are no automated tests yet. Add testthat (3rd edition) tests
-with new behaviour.
+Format with [Air](https://posit-dev.github.io/air/) (`air format .`); CI
+checks it. Run R with `LANGUAGE=en`, so that messages are in English.
