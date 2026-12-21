@@ -36,6 +36,10 @@
 #' @param inherit_params A documentation topic to take the documentation of
 #'   the extra arguments from.
 #' @param title The title of the documentation.
+#' @param dots The trait that the widgets given in `...` fill, by position,
+#'   with rlang's splicing: `"children"` for the models that have children,
+#'   unless `NA`. It is then not an argument; the others are given by name.
+#'   The function calls `dots_widgets()`, which the package provides.
 #'
 #' @returns `generate_widgets()`: the code, a character vector of lines,
 #'   invisibly when it writes it. `widget_spec()`: a list.
@@ -101,7 +105,8 @@ widget_spec <- function(
   exclude = character(),
   traits = character(),
   inherit_params = NULL,
-  title = NULL
+  title = NULL,
+  dots = NULL
 ) {
   list(
     name = name,
@@ -112,7 +117,8 @@ widget_spec <- function(
     exclude = exclude,
     traits = traits,
     inherit_params = inherit_params,
-    title = title
+    title = title,
+    dots = dots
   )
 }
 
@@ -190,6 +196,13 @@ generate_widget <- function(model, spec, r_names) {
   }
   bound <- setdiff(own[!startsWith(own, "_")], spec$exclude)
 
+  # The trait that `...` fills, given by position, as in `VBox(a, b)`:
+  # `children`, where there is one, unless the spec says otherwise (`NA`).
+  dots <- spec$dots %||% if ("children" %in% bound) "children"
+  if (length(dots) && is.na(dots)) {
+    dots <- NULL
+  }
+
   # The arguments of the function
   args <- unique(c(names(spec$extra), bound))
   first <- c(spec$formals, preferred_formals)
@@ -211,6 +224,10 @@ generate_widget <- function(model, spec, r_names) {
   if (dom) {
     args <- c(args, "layout", "tabbable", "tooltip")
     defaults <- c(defaults, "NULL", "NULL", "NULL")
+  }
+  if (length(dots)) {
+    defaults <- defaults[args != dots]
+    args <- args[args != dots]
   }
   quoted <- r_formal_names(args)
 
@@ -252,8 +269,20 @@ generate_widget <- function(model, spec, r_names) {
     "#' Each argument is a trait of the widget, and an active binding:",
     "#' see [Widget].",
     "#'",
+    if (length(dots)) {
+      c(
+        paste0(
+          "#' @param ... <[`dynamic-dots`][rlang::dyn-dots]> The `",
+          dots,
+          "`, widgets given by position: `",
+          name,
+          "(a, b)`,"
+        ),
+        paste0("#'   or `", name, "(!!!widgets)` for a list of widgets.")
+      )
+    },
     paste0("#' @param ", args[documented], " ", docs[documented]),
-    "#' @param ... Other traits, by name.",
+    if (!length(dots)) "#' @param ... Other traits, by name.",
     if (!is.null(spec$inherit_params)) {
       paste0("#' @inheritParams ", spec$inherit_params)
     },
@@ -263,18 +292,37 @@ generate_widget <- function(model, spec, r_names) {
   )
 
   # The function
-  fun <- c(
-    paste0(r_formal_names(name), " <- function("),
-    commas(paste0("  ", c(paste0(quoted, " = ", defaults), "..."))),
-    ") {",
-    paste0("  ", class, "$new("),
-    commas(paste0(
-      "    ",
-      c(paste0(quoted, " = ", quoted), "...", ".call = rlang::current_env()")
-    )),
-    "  )",
-    "}"
-  )
+  fun <- if (length(dots)) {
+    c(
+      paste0(r_formal_names(name), " <- function("),
+      commas(paste0("  ", c("...", paste0(quoted, " = ", defaults)))),
+      ") {",
+      paste0("  ", class, "$new("),
+      commas(paste0(
+        "    ",
+        c(
+          paste0(r_formal_names(dots), " = dots_widgets(...)"),
+          paste0(quoted, " = ", quoted),
+          ".call = rlang::current_env()"
+        )
+      )),
+      "  )",
+      "}"
+    )
+  } else {
+    c(
+      paste0(r_formal_names(name), " <- function("),
+      commas(paste0("  ", c(paste0(quoted, " = ", defaults), "..."))),
+      ") {",
+      paste0("  ", class, "$new("),
+      commas(paste0(
+        "    ",
+        c(paste0(quoted, " = ", quoted), "...", ".call = rlang::current_env()")
+      )),
+      "  )",
+      "}"
+    )
+  }
 
   # The class
   traits <- c(identity_traits, own)
