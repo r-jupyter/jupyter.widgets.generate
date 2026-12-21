@@ -108,3 +108,31 @@
       Error in `generate_widget()`:
       ! "ButtonModel" has attributes named as members of widgets: "update".
 
+# the widgets of a container are given by position
+
+    Code
+      cat(fun, sep = "\n")
+    Output
+      VBox <- function(
+        ...,
+        box_style = "",
+        layout = NULL,
+        tabbable = NULL,
+        tooltip = NULL
+      ) {
+        jupyter.widget.VBox$new(
+          children = dots_widgets(...),
+          box_style = box_style,
+          layout = layout,
+          tabbable = tabbable,
+          tooltip = tooltip,
+          .call = rlang::current_env()
+        )
+      }
+      
+      #' @rdname VBox
+      #' @format NULL
+      #' @usage NULL
+      #' @export
+      jupyter.widget.VBox <- R6::R6Class(
+

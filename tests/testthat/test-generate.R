@@ -125,3 +125,21 @@ test_that("help is escaped for roxygen2", {
   )
   expect_identical(param_doc("x", list(help = "")), "The `x` trait.")
 })
+
+test_that("the widgets of a container are given by position", {
+  schema <- widget_schema()
+  code <- generate_widgets(schema, models = "VBoxModel")
+  fun <- code[
+    grep("^VBox <- function", code):grep("^jupyter.widget.VBox <-", code)
+  ]
+  expect_snapshot(cat(fun, sep = "\n"))
+
+  # Unless the spec says otherwise
+  code <- generate_widgets(
+    schema,
+    models = "VBoxModel",
+    specs = list(VBoxModel = widget_spec(dots = NA))
+  )
+  expect_false(any(grepl("dots_widgets", code)))
+  expect_true(any(grepl("^  children = list\\(\\),$", code)))
+})

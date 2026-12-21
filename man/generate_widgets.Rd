@@ -22,7 +22,8 @@ widget_spec(
   exclude = character(),
   traits = character(),
   inherit_params = NULL,
-  title = NULL
+  title = NULL,
+  dots = NULL
 )
 }
 \arguments{
@@ -63,6 +64,11 @@ named character vector.}
 the extra arguments from.}
 
 \item{title}{The title of the documentation.}
+
+\item{dots}{The trait that the widgets given in \code{...} fill, by position,
+with rlang's splicing: \code{"children"} for the models that have children,
+unless \code{NA}. It is then not an argument; the others are given by name.
+The function calls \code{dots_widgets()}, which the package provides.}
 }
 \value{
 \code{generate_widgets()}: the code, a character vector of lines,

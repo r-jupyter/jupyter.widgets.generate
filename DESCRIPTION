@@ -1,6 +1,6 @@
 Package: jupyter.widgets.generate
 Title: Generate the R Code of 'Jupyter' Widgets
-Version: 0.1.0.9000
+Version: 0.1.0.9001
 Authors@R: c(
     person("Romain", "François", email = "romain@tada.science",
         role = c("aut", "cre")),

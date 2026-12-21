@@ -1,5 +1,9 @@
 # jupyter.widgets.generate (development version)
 
+* A container's function takes its children in `...`, by position, with
+  rlang's splicing (`VBox(a, b)`, `VBox(!!!widgets)`), through the
+  package's `dots_widgets()`. `widget_spec(dots =)` names that trait, or
+  `NA` for none.
 * Rewritten for jupyter.widgets, which replaces jupyter.widgets.base and
   jupyter.widgets.controls. Generated classes now only declare: their
   traits, model and view, and an active binding per trait. jupyter.widgets
